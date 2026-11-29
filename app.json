@@ -45,8 +45,8 @@
       [
         "react-native-google-mobile-ads",
         {
-          "iosAppId": "ca-app-pub-4059277331959292~3928515911",
-          "androidAppId": "ca-app-pub-4059277331959292~5558000192",
+          "iosAppId": "ca-app-pub-9059849179519229~1053263499",
+          "androidAppId": "ca-app-pub-9059849179519229~3443302318",
           "userTrackingUsageDescription": "This identifier will be used to deliver more relevant ads. You can still play without it.",
           "skAdNetworkItems": [
             "cstr6suwn9.skadnetwork"
