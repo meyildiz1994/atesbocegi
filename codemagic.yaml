@@ -25,7 +25,7 @@ workflows:
         # Deneme build'i için geçici olarak EXPO_PUBLIC_SHOW_FPS / EXPO_PUBLIC_ADMOB_TEST "1" eklenebilir.
       node: 22
       # Xcode sabit (1 Aralık): Codemagic "latest"ı Xcode 27'ye geçirdi; Xcode 27 ile derlenen
-      # React Native/Expo uygulamaları iOS 27'de açılışta çöküyor. Uyumluluk doğrulanmadan yükseltme.
+      # uygulama iOS 27'de açılışta çöktü (aynı hesaptaki başka bir uygulamada görüldü). Doğrulamadan yükseltme.
       xcode: 26.6
       cocoapods: default
     # Otomatik tetikleme kapalı (Emre, 24 Kasım): build'ler ücretli; değişiklikler toplanıp
