@@ -16,12 +16,12 @@ export const APP_CONFIG = {
     /** Test build'lerinde 1: gerçek birimler yerine Google test reklamları. */
     forceTestAds: process.env.EXPO_PUBLIC_ADMOB_TEST === '1',
     ios: {
-      rewarded: process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED ?? 'ca-app-pub-4059277331959292/9305673512',
-      interstitial: process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL ?? 'ca-app-pub-4059277331959292/1030889838',
+      rewarded: process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED ?? 'ca-app-pub-9059849179519229/9817138970',
+      interstitial: process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL ?? 'ca-app-pub-9059849179519229/7190975632',
     },
     android: {
-      rewarded: process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED ?? 'ca-app-pub-4059277331959292/2152399812',
-      interstitial: process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL ?? 'ca-app-pub-4059277331959292/6926922181',
+      rewarded: process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED ?? 'ca-app-pub-9059849179519229/6668231455',
+      interstitial: process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL ?? 'ca-app-pub-9059849179519229/3729855738',
     },
   },
   /** Game Center sıralamaları (App Store Connect'teki kimliklerle aynı). */
