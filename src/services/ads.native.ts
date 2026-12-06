@@ -1,9 +1,10 @@
 /**
  * AdMob: ödüllü reklam + bölge geçişinde seyrek geçiş reklamı.
- * Sıra: onboarding biter → Google UMP rıza formu (AB) → iOS ATT istemi → SDK başlar.
+ * Sıra: açılış videosu biter → Google UMP rıza formu (AB) → iOS ATT istemi → SDK başlar.
+ * ATT istemi reklam SDK'sı başlamadan ve hiçbir reklam isteği yapılmadan önce gelir.
  * Kimlikler yoksa Google test reklamları kullanılır.
  */
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { APP_CONFIG } from '../config/app';
@@ -75,11 +76,40 @@ function loadInterstitial(): void {
   i.load();
 }
 
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Uygulama gerçekten ön planda olana kadar bekler (iPad'de açılışta ve modal kapanırken "inactive" kalabiliyor). */
+function waitUntilActive(): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve();
+  return new Promise((resolve) => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') {
+        sub.remove();
+        resolve();
+      }
+    });
+  });
+}
+
+/**
+ * iOS ATT istemi. iOS/iPadOS, uygulama "active" değilken ya da başka bir pencere (UMP formu)
+ * kapanırken yapılan isteği sessizce yok sayar ve durum "undetermined" kalır. Bu yüzden:
+ * aktif olmayı bekle, kısa bir süre bekle, iste; hâlâ belirlenmemişse bir sonraki aktiflikte tekrar dene.
+ */
 async function requestTracking(): Promise<void> {
   if (Platform.OS !== 'ios') return;
   try {
     const att = await import('expo-tracking-transparency');
-    await att.requestTrackingPermissionsAsync();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const current = await att.getTrackingPermissionsAsync();
+      if (current.status !== 'undetermined') return;
+      await waitUntilActive();
+      await sleep(attempt === 0 ? 800 : 1500);
+      if (AppState.currentState !== 'active') continue;
+      const res = await att.requestTrackingPermissionsAsync();
+      track('att_result', { status: res.status, attempt });
+      if (res.status !== 'undetermined') return;
+    }
   } catch {
     // ATT yoksa reklamlar kişiselleştirilmeden gösterilir.
   }
@@ -97,14 +127,15 @@ async function doInit(): Promise<void> {
   } catch {
     // Rıza formu yüklenemezse (çevrimdışı) önceki karar geçerli; SDK kendisi kontrol eder.
   }
-  if (!canRequest) return;
+  // ATT, UMP kararından bağımsız olarak her iOS cihazda (henüz sorulmadıysa) bir kez sorulur.
   await requestTracking();
+  if (!canRequest) return;
   await ads.default().initialize();
   loadRewarded();
   if (!useGame.getState().purchases.removeAds) loadInterstitial();
 }
 
-/** Onboarding bittikten sonra bir kez çağrılır. */
+/** Açılış videosu bittikten sonra bir kez çağrılır (onboarding'i beklemez). */
 export function initAds(): Promise<void> {
   if (!initPromise) initPromise = doInit().catch(() => undefined);
   return initPromise;
