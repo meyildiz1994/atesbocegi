@@ -57,7 +57,8 @@ export default function App() {
   const close = () => setPanel(null);
   const [intro, setIntro] = useState(true);
 
-  // Satın alımlar açılışta; reklamlar (rıza formu ve ATT istemi) onboarding bittikten sonra.
+  // Satın alımlar açılışta; reklamlar (rıza formu ve ATT istemi) açılış videosundan hemen sonra.
+  // ATT istemi onboarding'e bağlı olmamalı: App Review öğreticiyi bitirmeden istemi görmeli.
   const tutorialDone = useGame((s) => s.tutorialStep >= TUTORIAL_STEP.done);
   useEffect(() => {
     if (!ready) return;
@@ -73,8 +74,8 @@ export default function App() {
     return () => clearInterval(id);
   }, [ready]);
   useEffect(() => {
-    if (ready && tutorialDone) void initAds();
-  }, [ready, tutorialDone]);
+    if (ready && !intro) void initAds();
+  }, [ready, intro]);
   // Game Center: onboarding'den sonra oturum; arka plana geçerken skorlar gönderilir.
   useEffect(() => {
     if (!ready || !tutorialDone) return;
